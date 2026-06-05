@@ -120,7 +120,6 @@ class BannerWindowController {
     // MARK: - Frame helpers
 
     private func offScreenLeftRect(screen: NSScreen) -> NSRect {
-        let y = screen.frame.maxY - topMargin - bannerHeight - screen.frame.height + screen.visibleFrame.maxY
         let centeredY = visibleCenteredY(screen: screen)
         return NSRect(
             x: screen.frame.minX - bannerWidth - 20,

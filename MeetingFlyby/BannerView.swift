@@ -73,39 +73,37 @@ struct BannerView: View {
                     // Calendar icon badge
                     ZStack {
                         Circle()
-                            .fill(.white.opacity(0.15))
+                            .fill(Color.white.opacity(0.15))
                             .frame(width: 44, height: 44)
                         Image(systemName: "calendar")
                             .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(.white)
+                            .foregroundColor(.white)
                     }
 
                     // Text
                     VStack(alignment: .leading, spacing: 1) {
                         Text(event.title)
                             .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundColor(.white.opacity(0.85))
                             .lineLimit(1)
 
-                        Group {
+                        (
                             Text("Meeting starts in ")
                                 .font(.system(size: 15, weight: .regular))
-                                .foregroundStyle(.white)
                             +
                             Text(minutesText)
                                 .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
+                        )
+                        .foregroundColor(.white)
                     }
 
                     Spacer()
 
-                    // Mascot / action area
+                    // Mascot
                     ZStack {
                         Circle()
-                            .fill(.white.opacity(0.12))
+                            .fill(Color.white.opacity(0.12))
                             .frame(width: 52, height: 52)
-
                         Text("🚀")
                             .font(.system(size: 28))
                     }
@@ -117,27 +115,8 @@ struct BannerView: View {
             .frame(width: 560, height: 80)
         }
         .buttonStyle(.plain)
-        .cursor(.pointingHand)
-    }
-}
-
-private extension View {
-    func cursor(_ cursor: NSCursor) -> some View {
-        self.onHover { inside in
-            if inside { cursor.push() } else { NSCursor.pop() }
+        .onHover { inside in
+            if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
         }
     }
-}
-
-#Preview {
-    BannerView(
-        event: MeetingEvent(
-            title: "Design Sync",
-            startDate: Date().addingTimeInterval(8 * 60),
-            meetingURL: nil
-        ),
-        onTap: {}
-    )
-    .padding(20)
-    .background(Color.gray.opacity(0.3))
 }
