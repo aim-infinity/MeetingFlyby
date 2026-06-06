@@ -61,23 +61,25 @@ struct BannerView: View {
 
     private var pillLayer: some View {
         ZStack {
-            // Soft glow behind the pill
+            // Main pill — shadows act as the glow.
+            // Positive y-offset shifts the shadow centre DOWN inside the pill so
+            // it cannot escape above the pill's top edge (no upward bleed).
             RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
                 .fill(pillGradient)
-                .blur(radius: 20)
-                .opacity(0.5)
-                .padding(.horizontal, -8)
-                .padding(.vertical, -4)
+                .shadow(
+                    color: Color(red: 0.55, green: 0.08, blue: 0.72).opacity(0.75),
+                    radius: 16, x: 0, y: 20
+                )
+                .shadow(
+                    color: Color(red: 0.88, green: 0.10, blue: 0.52).opacity(0.45),
+                    radius: 9, x: 0, y: 14
+                )
 
-            // Main pill body
-            RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
-                .fill(pillGradient)
-
-            // Top-edge glass sheen
+            // Glass top-edge sheen
             RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [Color.white.opacity(0.30), Color.white.opacity(0.04)],
+                        colors: [Color.white.opacity(0.28), Color.white.opacity(0.03)],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
@@ -87,6 +89,18 @@ struct BannerView: View {
             pillText
         }
         .frame(width: BannerLayout.pillWidth, height: BannerLayout.pillHeight)
+        // Left-edge fade: pill dissolves into transparency over the first ~7%
+        .mask(
+            LinearGradient(
+                stops: [
+                    .init(color: .clear,              location: 0.00),
+                    .init(color: .black.opacity(0.4), location: 0.03),
+                    .init(color: .black,              location: 0.08),
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        )
     }
 
     private var pillGradient: LinearGradient {
