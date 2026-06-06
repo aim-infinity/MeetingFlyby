@@ -18,13 +18,13 @@ struct MeetingEvent {
 enum BannerLayout {
     static let pillWidth:      CGFloat = 500
     static let pillHeight:     CGFloat = 68
-    static let mascotAbove:    CGFloat = 105
-    static let totalHeight:    CGFloat = pillHeight + mascotAbove    // 173
-    // Mascot @1x natural: 122 × 223pt → scaled to totalHeight = 95pt wide
-    static let mascotWidth:    CGFloat = 95
-    // Window is wider than pill so the right curve and mascot are never clipped
-    static let mascotRightPad: CGFloat = 28                          // breathing room
-    static let totalWidth:     CGFloat = pillWidth + mascotWidth + mascotRightPad // 623
+    static let mascotAbove:    CGFloat = 148                           // taller = bigger mascot
+    static let totalHeight:    CGFloat = pillHeight + mascotAbove      // 216
+    // Natural width at totalHeight: 216 × (122/223) ≈ 118pt
+    static let mascotWidth:    CGFloat = 118
+    // Hug the right edge — just enough so the wing tip isn't clipped
+    static let mascotRightPad: CGFloat = 6
+    static let totalWidth:     CGFloat = pillWidth + mascotWidth + mascotRightPad // 624
     static let cornerRadius:   CGFloat = 12
 }
 
