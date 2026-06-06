@@ -18,13 +18,16 @@ struct MeetingEvent {
 enum BannerLayout {
     static let pillWidth:      CGFloat = 500
     static let pillHeight:     CGFloat = 68
-    static let mascotAbove:    CGFloat = 148                           // taller = bigger mascot
+    static let mascotAbove:    CGFloat = 148
     static let totalHeight:    CGFloat = pillHeight + mascotAbove      // 216
     // Natural width at totalHeight: 216 × (122/223) ≈ 118pt
     static let mascotWidth:    CGFloat = 118
-    // Hug the right edge — just enough so the wing tip isn't clipped
-    static let mascotRightPad: CGFloat = 6
-    static let totalWidth:     CGFloat = pillWidth + mascotWidth + mascotRightPad // 624
+    // Figma: mascot starts at 87% of pill width (x=495 in 568-wide pill).
+    // It overlaps the last ~68pt of the pill, and extends ~50pt beyond the right edge.
+    // totalWidth = pillWidth + mascot-overhang-beyond-pill + small-pad
+    //            = 500 + 50 + 10 = 560
+    static let mascotRightPad: CGFloat = 10
+    static let totalWidth:     CGFloat = 560
     static let cornerRadius:   CGFloat = 12
 }
 
