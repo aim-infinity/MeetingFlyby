@@ -6,11 +6,11 @@ class BannerWindowController {
     private var hideTimer: Timer?
     private var isAnimating = false
 
-    // From BannerLayout — total window is pill + mascot extension above
-    private let windowWidth:  CGFloat = BannerLayout.pillWidth
+    // From BannerLayout — total window is pill + mascot extension above + right pad
+    private let windowWidth:  CGFloat = BannerLayout.totalWidth
     private let windowHeight: CGFloat = BannerLayout.totalHeight
 
-    private let topMargin:         TimeInterval = 16   // pts below menu bar bottom
+    private let topMargin:         CGFloat      = 8    // pts below menu bar bottom
     private let animationDuration: TimeInterval = 0.52
     private let displayDuration:   TimeInterval = 5.5
 

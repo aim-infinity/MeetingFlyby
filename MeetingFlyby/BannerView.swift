@@ -13,17 +13,28 @@ struct MeetingEvent {
     }
 }
 
-// MARK: - Layout constants (match Figma node 1197:2644, ratio ≈ 1×)
+// MARK: - Layout constants
+//
+// Derived from Figma node 1197:2644 (617 × 223 frame):
+//   Pill  → y=126, w=568, h=69
+//   Mascot→ x=495, y=0,   w=122, h=223  (exported @2x = 244×446px)
+//
+// We keep pill at ~1× and scale mascot proportionally.
 
 enum BannerLayout {
-    static let pillWidth:     CGFloat = 560
-    static let pillHeight:    CGFloat = 68
-    /// How much the mascot extends ABOVE the pill
-    static let mascotAbove:   CGFloat = 108
-    /// Total window height = pill + mascot extension above
-    static let totalHeight:   CGFloat = pillHeight + mascotAbove
-    static let cornerRadius:  CGFloat = 12
-    static let mascotWidth:   CGFloat = 118
+    static let pillWidth:    CGFloat = 548
+    static let pillHeight:   CGFloat = 68
+    // Mascot fills the full window height; extends this far above the pill.
+    // Figma ratio: mascotAbove/pillHeight = (223-69)/69 ≈ 2.23 — we use a
+    // slightly tighter value so the window doesn't reach the menu bar.
+    static let mascotAbove:  CGFloat = 105
+    // Natural mascot width at totalHeight: 223pt tall → 122/223 * totalHeight
+    static let totalHeight:  CGFloat = pillHeight + mascotAbove      // 173
+    static let mascotWidth:  CGFloat = (122.0 / 223.0) * totalHeight // ≈ 95
+    // A little breathing room so the mascot doesn't hard-clip at the window edge
+    static let rightPad:     CGFloat = 12
+    static let totalWidth:   CGFloat = pillWidth + rightPad          // 560
+    static let cornerRadius: CGFloat = 12
 }
 
 // MARK: - Banner View
@@ -35,29 +46,10 @@ struct BannerView: View {
     var body: some View {
         Button(action: onTap) {
             ZStack(alignment: .bottomLeading) {
-                // ── Mascot (right side, extends above pill) ──────────────
-                mascotLayer
-                    .frame(
-                        width: BannerLayout.mascotWidth,
-                        height: BannerLayout.totalHeight
-                    )
-                    .frame(
-                        maxWidth: BannerLayout.pillWidth,
-                        maxHeight: BannerLayout.totalHeight,
-                        alignment: .bottomTrailing
-                    )
-
-                // ── Pill (bottom of the view) ─────────────────────────────
                 pillLayer
-                    .frame(
-                        width: BannerLayout.pillWidth,
-                        height: BannerLayout.pillHeight
-                    )
+                mascotLayer
             }
-            .frame(
-                width: BannerLayout.pillWidth,
-                height: BannerLayout.totalHeight
-            )
+            .frame(width: BannerLayout.totalWidth, height: BannerLayout.totalHeight)
         }
         .buttonStyle(.plain)
         .onHover { inside in
@@ -65,47 +57,44 @@ struct BannerView: View {
         }
     }
 
-    // MARK: Pill
+    // MARK: - Pill
 
     private var pillLayer: some View {
         ZStack {
-            // Outer glow — blurred copy, slightly expanded
+            // Soft glow behind the pill
             RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
                 .fill(pillGradient)
-                .blur(radius: 22)
-                .opacity(0.55)
-                .padding(.horizontal, -10)
-                .padding(.vertical, -6)
+                .blur(radius: 20)
+                .opacity(0.5)
+                .padding(.horizontal, -8)
+                .padding(.vertical, -4)
 
             // Main pill body
             RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
                 .fill(pillGradient)
 
-            // Subtle top-edge glass highlight
+            // Top-edge glass sheen
             RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
                 .strokeBorder(
                     LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.35),
-                            Color.white.opacity(0.05),
-                        ],
+                        colors: [Color.white.opacity(0.30), Color.white.opacity(0.04)],
                         startPoint: .top,
                         endPoint: .bottom
                     ),
                     lineWidth: 1
                 )
 
-            // Text content
             pillText
         }
+        .frame(width: BannerLayout.pillWidth, height: BannerLayout.pillHeight)
     }
 
     private var pillGradient: LinearGradient {
         LinearGradient(
             stops: [
-                .init(color: Color(red: 0.16, green: 0.05, blue: 0.38), location: 0.00), // deep purple
-                .init(color: Color(red: 0.48, green: 0.19, blue: 0.75), location: 0.42), // mid purple
-                .init(color: Color(red: 0.91, green: 0.12, blue: 0.57), location: 1.00), // hot pink
+                .init(color: Color(red: 0.16, green: 0.04, blue: 0.38), location: 0.00), // deep purple
+                .init(color: Color(red: 0.47, green: 0.18, blue: 0.74), location: 0.40), // mid purple
+                .init(color: Color(red: 0.91, green: 0.11, blue: 0.56), location: 1.00), // hot pink
             ],
             startPoint: .leading,
             endPoint: .trailing
@@ -113,9 +102,9 @@ struct BannerView: View {
     }
 
     private var pillText: some View {
+        // From Figma: text x=118 in a 568-wide pill ≈ 20.8% from left
         HStack(spacing: 0) {
-            // Left padding mirrors Figma (x=118 in 568-wide pill ≈ 21%)
-            Spacer().frame(width: BannerLayout.pillWidth * 0.20)
+            Spacer().frame(width: BannerLayout.pillWidth * 0.205)
 
             (
                 Text("Meeting is going to start in next ")
@@ -128,62 +117,23 @@ struct BannerView: View {
             .lineLimit(1)
 
             Spacer()
-            // Right gap keeps text clear of mascot overlap
-            Spacer().frame(width: BannerLayout.mascotWidth * 0.5)
+
+            // Keep text clear of mascot overlap (mascot covers ~last 20% of pill)
+            Spacer().frame(width: BannerLayout.pillWidth * 0.18)
         }
     }
 
-    // MARK: Mascot
+    // MARK: - Mascot
+    //
+    // Positioned at the trailing edge of the view, full height.
+    // The mascot naturally overlaps the right portion of the pill —
+    // matching the Figma layout where the character sits on top of the banner.
 
     private var mascotLayer: some View {
-        Group {
-            if let img = NSImage(named: "Mascot") {
-                // Drop your mascot PNG into Assets.xcassets → New Image Set → name it "Mascot"
-                Image(nsImage: img)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-            } else {
-                // Placeholder until the real mascot image is added
-                placeholderMascot
-            }
-        }
-    }
-
-    private var placeholderMascot: some View {
-        ZStack(alignment: .bottom) {
-            // Mimics the character silhouette shape from the design
-            Ellipse()
-                .fill(Color(red: 0.18, green: 0.05, blue: 0.30))
-                .frame(width: 72, height: 80)
-
-            // Wing
-            Ellipse()
-                .fill(Color(red: 0.22, green: 0.06, blue: 0.40))
-                .frame(width: 44, height: 90)
-                .rotationEffect(.degrees(-35))
-                .offset(x: -22, y: -28)
-
-            // Eyes
-            HStack(spacing: 8) {
-                eyeView
-                eyeView
-            }
-            .offset(y: -22)
-
-            // Shell swirl
-            Circle()
-                .strokeBorder(Color.white.opacity(0.5), lineWidth: 2)
-                .frame(width: 28, height: 28)
-                .offset(y: -10)
-        }
-        .frame(width: BannerLayout.mascotWidth, height: BannerLayout.totalHeight, alignment: .bottom)
-    }
-
-    private var eyeView: some View {
-        ZStack {
-            Circle().fill(Color.white).frame(width: 14, height: 14)
-            Circle().fill(Color(red: 0.4, green: 0.1, blue: 0.7)).frame(width: 8, height: 8)
-            Circle().fill(Color.black).frame(width: 5, height: 5)
-        }
+        Image("Mascot")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(height: BannerLayout.totalHeight)
+            .frame(maxWidth: BannerLayout.totalWidth, alignment: .trailing)
     }
 }
