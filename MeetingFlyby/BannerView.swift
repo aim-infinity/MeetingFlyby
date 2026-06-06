@@ -120,3 +120,17 @@ struct BannerView: View {
         }
     }
 }
+
+#Preview {
+    BannerView(
+        event: MeetingEvent(
+            title: "Design Sync",
+            startDate: Date().addingTimeInterval(8 * 60),
+            meetingURL: nil
+        ),
+        onTap: {}
+    )
+    .padding(24)
+    .background(Color(white: 0.15))
+    .frame(width: 608, height: 128)
+}

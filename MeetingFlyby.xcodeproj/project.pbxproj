@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		BF000001 /* MeetingFlybyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000010 /* MeetingFlybyApp.swift */; };
-		BF000002 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000011 /* MenuBarView.swift */; };
 		BF000003 /* BannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000012 /* BannerView.swift */; };
 		BF000004 /* BannerWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000013 /* BannerWindowController.swift */; };
 		BF000005 /* CalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000014 /* CalendarManager.swift */; };
@@ -17,7 +16,6 @@
 
 /* Begin PBXFileReference section */
 		BF000010 /* MeetingFlybyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingFlybyApp.swift; sourceTree = "<group>"; };
-		BF000011 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		BF000012 /* BannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerView.swift; sourceTree = "<group>"; };
 		BF000013 /* BannerWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerWindowController.swift; sourceTree = "<group>"; };
 		BF000014 /* CalendarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarManager.swift; sourceTree = "<group>"; };
@@ -50,7 +48,6 @@
 			isa = PBXGroup;
 			children = (
 				BF000010 /* MeetingFlybyApp.swift */,
-				BF000011 /* MenuBarView.swift */,
 				BF000012 /* BannerView.swift */,
 				BF000013 /* BannerWindowController.swift */,
 				BF000014 /* CalendarManager.swift */,
@@ -139,7 +136,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				BF000001 /* MeetingFlybyApp.swift in Sources */,
-				BF000002 /* MenuBarView.swift in Sources */,
 				BF000003 /* BannerView.swift in Sources */,
 				BF000004 /* BannerWindowController.swift in Sources */,
 				BF000005 /* CalendarManager.swift in Sources */,
