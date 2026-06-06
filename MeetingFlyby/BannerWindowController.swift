@@ -6,81 +6,79 @@ class BannerWindowController {
     private var hideTimer: Timer?
     private var isAnimating = false
 
-    private let bannerWidth: CGFloat = 560
-    private let bannerHeight: CGFloat = 80
-    private let topMargin: CGFloat = 24  // distance from menu bar
-    private let animationDuration: TimeInterval = 0.55
-    private let displayDuration: TimeInterval = 5.0
+    // From BannerLayout — total window is pill + mascot extension above
+    private let windowWidth:  CGFloat = BannerLayout.pillWidth
+    private let windowHeight: CGFloat = BannerLayout.totalHeight
+
+    private let topMargin:         TimeInterval = 16   // pts below menu bar bottom
+    private let animationDuration: TimeInterval = 0.52
+    private let displayDuration:   TimeInterval = 5.5
+
+    // MARK: - Public
 
     func show(for event: MeetingEvent) {
         guard !isAnimating else { return }
-
         hideTimer?.invalidate()
 
         if window == nil {
             buildWindow(for: event)
         } else {
-            // Update content
-            updateContent(event: event)
+            replaceContent(event: event)
         }
 
         flyIn()
     }
 
+    // MARK: - Window
+
     private func buildWindow(for event: MeetingEvent) {
         guard let screen = NSScreen.main else { return }
 
         let panel = NSPanel(
-            contentRect: offScreenLeftRect(screen: screen),
+            contentRect: offScreenLeft(screen: screen),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        panel.level = .statusBar
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = false
+        panel.level             = .statusBar
+        panel.isOpaque          = false
+        panel.backgroundColor   = .clear
+        panel.hasShadow         = false
         panel.ignoresMouseEvents = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
 
-        let hostingView = NSHostingView(
-            rootView: BannerView(event: event) { [weak self] in
-                self?.handleTap(event: event)
-            }
-        )
-        hostingView.frame = panel.contentView?.bounds ?? .zero
-        hostingView.autoresizingMask = [.width, .height]
-        panel.contentView = hostingView
-
+        panel.contentView = makeHostingView(event: event)
         self.window = panel
     }
 
-    private func updateContent(event: MeetingEvent) {
-        guard let panel = window else { return }
-        let hostingView = NSHostingView(
+    private func replaceContent(event: MeetingEvent) {
+        window?.contentView = makeHostingView(event: event)
+    }
+
+    private func makeHostingView(event: MeetingEvent) -> NSView {
+        let hosting = NSHostingView(
             rootView: BannerView(event: event) { [weak self] in
                 self?.handleTap(event: event)
             }
         )
-        hostingView.frame = panel.contentView?.bounds ?? .zero
-        hostingView.autoresizingMask = [.width, .height]
-        panel.contentView = hostingView
+        hosting.frame = NSRect(origin: .zero, size: CGSize(width: windowWidth, height: windowHeight))
+        hosting.autoresizingMask = [.width, .height]
+        return hosting
     }
+
+    // MARK: - Animation
 
     private func flyIn() {
         guard let panel = window, let screen = NSScreen.main else { return }
         isAnimating = true
 
-        let offLeft = offScreenLeftRect(screen: screen)
-        let center = centeredRect(screen: screen)
-
-        panel.setFrame(offLeft, display: false)
+        panel.setFrame(offScreenLeft(screen: screen), display: false)
         panel.orderFrontRegardless()
 
         NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = animationDuration
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            panel.animator().setFrame(center, display: true)
+            ctx.duration       = animationDuration
+            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0) // spring-like
+            panel.animator().setFrame(centeredFrame(screen: screen), display: true)
         } completionHandler: { [weak self] in
             self?.isAnimating = false
             self?.scheduleHide()
@@ -91,12 +89,10 @@ class BannerWindowController {
         guard let panel = window, let screen = NSScreen.main else { return }
         isAnimating = true
 
-        let offRight = offScreenRightRect(screen: screen)
-
         NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = animationDuration
+            ctx.duration       = animationDuration
             ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
-            panel.animator().setFrame(offRight, display: true)
+            panel.animator().setFrame(offScreenRight(screen: screen), display: true)
         } completionHandler: { [weak self] in
             self?.isAnimating = false
             self?.window?.orderOut(nil)
@@ -118,33 +114,44 @@ class BannerWindowController {
     }
 
     // MARK: - Frame helpers
+    //
+    // macOS y-axis: 0 = bottom of screen, increases upward.
+    //
+    // We want the pill (bottom 68pt of the window) to sit just below the menu bar.
+    // So the window origin.y (bottom of window) = visibleFrame.maxY - topMargin - windowHeight
+    //   → window top = visibleFrame.maxY - topMargin - windowHeight + windowHeight
+    //               = visibleFrame.maxY - topMargin
+    //   → pill top (bottom 68pt) starts at window.top - mascotAbove
+    //               = visibleFrame.maxY - topMargin - mascotAbove ✓
 
-    private func offScreenLeftRect(screen: NSScreen) -> NSRect {
-        let centeredY = visibleCenteredY(screen: screen)
-        return NSRect(
-            x: screen.frame.minX - bannerWidth - 20,
-            y: centeredY,
-            width: bannerWidth,
-            height: bannerHeight
+    private func windowOriginY(screen: NSScreen) -> CGFloat {
+        screen.visibleFrame.maxY - CGFloat(topMargin) - windowHeight
+    }
+
+    private func centeredFrame(screen: NSScreen) -> NSRect {
+        NSRect(
+            x: screen.frame.midX - windowWidth / 2,
+            y: windowOriginY(screen: screen),
+            width: windowWidth,
+            height: windowHeight
         )
     }
 
-    private func offScreenRightRect(screen: NSScreen) -> NSRect {
-        return NSRect(
-            x: screen.frame.maxX + 20,
-            y: visibleCenteredY(screen: screen),
-            width: bannerWidth,
-            height: bannerHeight
+    private func offScreenLeft(screen: NSScreen) -> NSRect {
+        NSRect(
+            x: screen.frame.minX - windowWidth - 40,
+            y: windowOriginY(screen: screen),
+            width: windowWidth,
+            height: windowHeight
         )
     }
 
-    private func centeredRect(screen: NSScreen) -> NSRect {
-        let x = screen.frame.midX - bannerWidth / 2
-        return NSRect(x: x, y: visibleCenteredY(screen: screen), width: bannerWidth, height: bannerHeight)
-    }
-
-    private func visibleCenteredY(screen: NSScreen) -> CGFloat {
-        // Place below the menu bar
-        screen.visibleFrame.maxY - topMargin - bannerHeight
+    private func offScreenRight(screen: NSScreen) -> NSRect {
+        NSRect(
+            x: screen.frame.maxX + 40,
+            y: windowOriginY(screen: screen),
+            width: windowWidth,
+            height: windowHeight
+        )
     }
 }

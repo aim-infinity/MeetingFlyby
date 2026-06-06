@@ -1,4 +1,7 @@
 import SwiftUI
+import AppKit
+
+// MARK: - Model
 
 struct MeetingEvent {
     let title: String
@@ -10,127 +13,177 @@ struct MeetingEvent {
     }
 }
 
+// MARK: - Layout constants (match Figma node 1197:2644, ratio ≈ 1×)
+
+enum BannerLayout {
+    static let pillWidth:     CGFloat = 560
+    static let pillHeight:    CGFloat = 68
+    /// How much the mascot extends ABOVE the pill
+    static let mascotAbove:   CGFloat = 108
+    /// Total window height = pill + mascot extension above
+    static let totalHeight:   CGFloat = pillHeight + mascotAbove
+    static let cornerRadius:  CGFloat = 12
+    static let mascotWidth:   CGFloat = 118
+}
+
+// MARK: - Banner View
+
 struct BannerView: View {
     let event: MeetingEvent
     let onTap: () -> Void
 
-    private var minutesText: String {
-        let mins = event.minutesUntilStart
-        return mins == 1 ? "1 min" : "\(mins) mins"
-    }
-
     var body: some View {
         Button(action: onTap) {
-            ZStack {
-                // Outer glow
-                RoundedRectangle(cornerRadius: 50)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color(red: 0.55, green: 0.36, blue: 0.96),
-                                Color(red: 0.93, green: 0.29, blue: 0.60),
-                                Color(red: 0.98, green: 0.60, blue: 0.20),
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
+            ZStack(alignment: .bottomLeading) {
+                // ── Mascot (right side, extends above pill) ──────────────
+                mascotLayer
+                    .frame(
+                        width: BannerLayout.mascotWidth,
+                        height: BannerLayout.totalHeight
                     )
-                    .blur(radius: 12)
-                    .opacity(0.6)
-                    .padding(-8)
-
-                // Main pill
-                RoundedRectangle(cornerRadius: 50)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color(red: 0.42, green: 0.20, blue: 0.88),
-                                Color(red: 0.72, green: 0.18, blue: 0.58),
-                                Color(red: 0.90, green: 0.42, blue: 0.12),
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 50)
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        .white.opacity(0.9),
-                                        .white.opacity(0.3),
-                                        .white.opacity(0.6),
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
+                    .frame(
+                        maxWidth: BannerLayout.pillWidth,
+                        maxHeight: BannerLayout.totalHeight,
+                        alignment: .bottomTrailing
                     )
 
-                // Content row
-                HStack(spacing: 12) {
-                    // Calendar icon badge
-                    ZStack {
-                        Circle()
-                            .fill(Color.white.opacity(0.15))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "calendar")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundColor(.white)
-                    }
-
-                    // Text
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(event.title)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundColor(.white.opacity(0.85))
-                            .lineLimit(1)
-
-                        (
-                            Text("Meeting starts in ")
-                                .font(.system(size: 15, weight: .regular))
-                            +
-                            Text(minutesText)
-                                .font(.system(size: 15, weight: .bold))
-                        )
-                        .foregroundColor(.white)
-                    }
-
-                    Spacer()
-
-                    // Mascot
-                    ZStack {
-                        Circle()
-                            .fill(Color.white.opacity(0.12))
-                            .frame(width: 52, height: 52)
-                        Text("🚀")
-                            .font(.system(size: 28))
-                    }
-                    .padding(.trailing, 4)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
+                // ── Pill (bottom of the view) ─────────────────────────────
+                pillLayer
+                    .frame(
+                        width: BannerLayout.pillWidth,
+                        height: BannerLayout.pillHeight
+                    )
             }
-            .frame(width: 560, height: 80)
+            .frame(
+                width: BannerLayout.pillWidth,
+                height: BannerLayout.totalHeight
+            )
         }
         .buttonStyle(.plain)
         .onHover { inside in
             if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() }
         }
     }
-}
 
-#Preview {
-    BannerView(
-        event: MeetingEvent(
-            title: "Design Sync",
-            startDate: Date().addingTimeInterval(8 * 60),
-            meetingURL: nil
-        ),
-        onTap: {}
-    )
-    .padding(24)
-    .background(Color(white: 0.15))
-    .frame(width: 608, height: 128)
+    // MARK: Pill
+
+    private var pillLayer: some View {
+        ZStack {
+            // Outer glow — blurred copy, slightly expanded
+            RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
+                .fill(pillGradient)
+                .blur(radius: 22)
+                .opacity(0.55)
+                .padding(.horizontal, -10)
+                .padding(.vertical, -6)
+
+            // Main pill body
+            RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
+                .fill(pillGradient)
+
+            // Subtle top-edge glass highlight
+            RoundedRectangle(cornerRadius: BannerLayout.cornerRadius)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color.white.opacity(0.35),
+                            Color.white.opacity(0.05),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1
+                )
+
+            // Text content
+            pillText
+        }
+    }
+
+    private var pillGradient: LinearGradient {
+        LinearGradient(
+            stops: [
+                .init(color: Color(red: 0.16, green: 0.05, blue: 0.38), location: 0.00), // deep purple
+                .init(color: Color(red: 0.48, green: 0.19, blue: 0.75), location: 0.42), // mid purple
+                .init(color: Color(red: 0.91, green: 0.12, blue: 0.57), location: 1.00), // hot pink
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
+    }
+
+    private var pillText: some View {
+        HStack(spacing: 0) {
+            // Left padding mirrors Figma (x=118 in 568-wide pill ≈ 21%)
+            Spacer().frame(width: BannerLayout.pillWidth * 0.20)
+
+            (
+                Text("Meeting is going to start in next ")
+                    .font(.system(size: 14, weight: .regular))
+                +
+                Text("\(event.minutesUntilStart) mins")
+                    .font(.system(size: 14, weight: .bold))
+            )
+            .foregroundColor(.white)
+            .lineLimit(1)
+
+            Spacer()
+            // Right gap keeps text clear of mascot overlap
+            Spacer().frame(width: BannerLayout.mascotWidth * 0.5)
+        }
+    }
+
+    // MARK: Mascot
+
+    private var mascotLayer: some View {
+        Group {
+            if let img = NSImage(named: "Mascot") {
+                // Drop your mascot PNG into Assets.xcassets → New Image Set → name it "Mascot"
+                Image(nsImage: img)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+            } else {
+                // Placeholder until the real mascot image is added
+                placeholderMascot
+            }
+        }
+    }
+
+    private var placeholderMascot: some View {
+        ZStack(alignment: .bottom) {
+            // Mimics the character silhouette shape from the design
+            Ellipse()
+                .fill(Color(red: 0.18, green: 0.05, blue: 0.30))
+                .frame(width: 72, height: 80)
+
+            // Wing
+            Ellipse()
+                .fill(Color(red: 0.22, green: 0.06, blue: 0.40))
+                .frame(width: 44, height: 90)
+                .rotationEffect(.degrees(-35))
+                .offset(x: -22, y: -28)
+
+            // Eyes
+            HStack(spacing: 8) {
+                eyeView
+                eyeView
+            }
+            .offset(y: -22)
+
+            // Shell swirl
+            Circle()
+                .strokeBorder(Color.white.opacity(0.5), lineWidth: 2)
+                .frame(width: 28, height: 28)
+                .offset(y: -10)
+        }
+        .frame(width: BannerLayout.mascotWidth, height: BannerLayout.totalHeight, alignment: .bottom)
+    }
+
+    private var eyeView: some View {
+        ZStack {
+            Circle().fill(Color.white).frame(width: 14, height: 14)
+            Circle().fill(Color(red: 0.4, green: 0.1, blue: 0.7)).frame(width: 8, height: 8)
+            Circle().fill(Color.black).frame(width: 5, height: 5)
+        }
+    }
 }
