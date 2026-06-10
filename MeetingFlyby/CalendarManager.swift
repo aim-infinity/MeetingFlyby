@@ -7,22 +7,49 @@ class CalendarManager {
     private let onUpcomingMeeting: (MeetingEvent) -> Void
     private var shownEventIDs: Set<String> = []
 
-    init(onUpcomingMeeting: @escaping (MeetingEvent) -> Void) {
+    /// How many minutes before a meeting to trigger the banner
+    var notifyMinutesBefore: Int {
+        didSet { shownEventIDs.removeAll() }  // reset so events can re-fire at new timing
+    }
+
+    init(notifyMinutesBefore: Int = 10, onUpcomingMeeting: @escaping (MeetingEvent) -> Void) {
+        self.notifyMinutesBefore = notifyMinutesBefore
         self.onUpcomingMeeting = onUpcomingMeeting
     }
 
     func requestAccessAndStart() {
-        if #available(macOS 14.0, *) {
-            store.requestFullAccessToEvents { [weak self] granted, _ in
-                if granted { self?.startPolling() }
-            }
-        } else {
-            store.requestAccess(to: .event) { [weak self] granted, _ in
-                if granted { self?.startPolling() }
-            }
+        // Use async/await to avoid blocking — required on macOS 14+ / Swift 6
+        Task {
+            await requestAndStart()
         }
     }
 
+    @MainActor
+    private func requestAndStart() async {
+        do {
+            let granted: Bool
+            if #available(macOS 14.0, *) {
+                granted = try await store.requestFullAccessToEvents()
+            } else {
+                granted = try await store.requestAccess(to: .event)
+            }
+            if granted {
+                startPolling()
+            }
+        } catch {
+            // Permission denied or not available — silently skip calendar
+            print("MeetingFlyby: Calendar access not granted — \(error.localizedDescription)")
+        }
+    }
+
+    /// Manually trigger an immediate calendar check (called from "Check Now" menu item)
+    func checkNow() {
+        Task { @MainActor in
+            self.checkForUpcomingMeetings()
+        }
+    }
+
+    @MainActor
     private func startPolling() {
         checkForUpcomingMeetings()
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
@@ -31,9 +58,11 @@ class CalendarManager {
         RunLoop.main.add(timer!, forMode: .common)
     }
 
+    @MainActor
     private func checkForUpcomingMeetings() {
         let now = Date()
-        let windowEnd = now.addingTimeInterval(10 * 60 + 30) // 10.5 min window
+        let window = Double(notifyMinutesBefore) * 60 + 30   // e.g. 10 mins + 30s buffer
+        let windowEnd = now.addingTimeInterval(window)
 
         let predicate = store.predicateForEvents(withStart: now, end: windowEnd, calendars: nil)
         let events = store.events(matching: predicate)
@@ -43,7 +72,7 @@ class CalendarManager {
             guard let startDate = ekEvent.startDate else { continue }
 
             let minutesAway = startDate.timeIntervalSinceNow / 60
-            guard minutesAway >= 0 && minutesAway <= 10.5 else { continue }
+            guard minutesAway >= 0 && minutesAway <= Double(notifyMinutesBefore) + 0.5 else { continue }
 
             shownEventIDs.insert(ekEvent.eventIdentifier)
 
@@ -53,23 +82,20 @@ class CalendarManager {
                 startDate: startDate,
                 meetingURL: meetingURL
             )
-
-            DispatchQueue.main.async { [weak self] in
-                self?.onUpcomingMeeting(event)
-            }
+            onUpcomingMeeting(event)
         }
 
-        // Clear old IDs for events that have passed
+        // Prune IDs for events that have already started
         shownEventIDs = shownEventIDs.filter { id in
-            let pred = store.predicateForEvents(withStart: now.addingTimeInterval(-3600), end: now, calendars: nil)
+            let pred = store.predicateForEvents(
+                withStart: now.addingTimeInterval(-3600), end: now, calendars: nil)
             return !store.events(matching: pred).map(\.eventIdentifier).contains(id)
         }
     }
 
     private func extractMeetingURL(from event: EKEvent) -> URL? {
-        let searchTargets = [event.url?.absoluteString, event.notes, event.location]
-            .compactMap { $0 }
-            .joined(separator: " ")
+        let searchText = [event.url?.absoluteString, event.notes, event.location]
+            .compactMap { $0 }.joined(separator: " ")
 
         let patterns = [
             "https://[^\\s]+\\.zoom\\.us/[^\\s]+",
@@ -80,12 +106,12 @@ class CalendarManager {
 
         for pattern in patterns {
             if let regex = try? NSRegularExpression(pattern: pattern),
-               let match = regex.firstMatch(in: searchTargets, range: NSRange(searchTargets.startIndex..., in: searchTargets)),
-               let range = Range(match.range, in: searchTargets) {
-                return URL(string: String(searchTargets[range]))
+               let match = regex.firstMatch(
+                   in: searchText, range: NSRange(searchText.startIndex..., in: searchText)),
+               let range = Range(match.range, in: searchText) {
+                return URL(string: String(searchText[range]))
             }
         }
-
         return event.url
     }
 }

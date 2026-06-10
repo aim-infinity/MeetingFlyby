@@ -8,10 +8,13 @@
 
 /* Begin PBXBuildFile section */
 		BF000001 /* MeetingFlybyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000010 /* MeetingFlybyApp.swift */; };
+		BF000009 /* BannerTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000019 /* BannerTheme.swift */; };
 		BF000003 /* BannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000012 /* BannerView.swift */; };
 		BF000004 /* BannerWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000013 /* BannerWindowController.swift */; };
 		BF000005 /* CalendarManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF000014 /* CalendarManager.swift */; };
 		BF000006 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BF000015 /* Assets.xcassets */; };
+		BF000007 /* mojo-jojo-theme.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BF000018 /* mojo-jojo-theme.mp3 */; };
+		BF000021 /* aaj-tak-theme.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BF000022 /* aaj-tak-theme.mp3 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +23,9 @@
 		BF000013 /* BannerWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerWindowController.swift; sourceTree = "<group>"; };
 		BF000014 /* CalendarManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarManager.swift; sourceTree = "<group>"; };
 		BF000015 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BF000018 /* mojo-jojo-theme.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "mojo-jojo-theme.mp3"; sourceTree = "<group>"; };
+		BF000022 /* aaj-tak-theme.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = "aaj-tak-theme.mp3"; sourceTree = "<group>"; };
+		BF000019 /* BannerTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannerTheme.swift; sourceTree = "<group>"; };
 		BF000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BF000017 /* MeetingFlyby.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeetingFlyby.entitlements; sourceTree = "<group>"; };
 		BF000020 /* MeetingFlyby.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeetingFlyby.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -48,10 +54,13 @@
 			isa = PBXGroup;
 			children = (
 				BF000010 /* MeetingFlybyApp.swift */,
+				BF000019 /* BannerTheme.swift */,
 				BF000012 /* BannerView.swift */,
 				BF000013 /* BannerWindowController.swift */,
 				BF000014 /* CalendarManager.swift */,
 				BF000015 /* Assets.xcassets */,
+				BF000018 /* mojo-jojo-theme.mp3 */,
+				BF000022 /* aaj-tak-theme.mp3 */,
 				BF000016 /* Info.plist */,
 				BF000017 /* MeetingFlyby.entitlements */,
 			);
@@ -125,6 +134,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				BF000006 /* Assets.xcassets in Resources */,
+				BF000007 /* mojo-jojo-theme.mp3 in Resources */,
+				BF000021 /* aaj-tak-theme.mp3 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -136,6 +147,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BF000001 /* MeetingFlybyApp.swift in Sources */,
+				BF000009 /* BannerTheme.swift in Sources */,
 				BF000003 /* BannerView.swift in Sources */,
 				BF000004 /* BannerWindowController.swift in Sources */,
 				BF000005 /* CalendarManager.swift in Sources */,
