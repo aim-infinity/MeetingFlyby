@@ -1,58 +1,86 @@
 # MeetingFlyby
 
-A macOS menu bar app that flies a beautiful animated banner across your screen before a meeting starts.
+A macOS menu bar app that flies a beautiful animated banner across your screen before a meeting starts — so you never miss one again.
 
 ---
 
-## Install
+## Download
 
-1. Unzip `MeetingFlyby.zip`
-2. Move `MeetingFlyby.app` to your **Applications** folder
-3. Right-click → **Open** → click **Open** in the dialog  
-   *(one-time step — macOS flags apps not from the App Store)*
+👉 **[Download the latest release](../../releases/latest)**
+
+Unzip and move `MeetingFlyby.app` to your **Applications** folder.
 
 ---
 
-## Setup (takes 3 minutes)
+## First Launch (important)
 
-### Step 1 — Sync Google Calendar to Mac
+Because this app is not from the Mac App Store, macOS will block it by default. Run this one-time command in Terminal after moving the app to Applications:
 
-MeetingFlyby reads from the macOS Calendar app, which syncs with Google Calendar.
+```bash
+xattr -cr /Applications/MeetingFlyby.app
+```
+
+Then double-click to open normally. You won't need to do this again.
+
+> **Why?** Apple requires a $99/year developer certificate to bypass this warning. This is a side project — we skip the fee and ask you to run one command instead.
+
+---
+
+## Setup (3 minutes)
+
+### Step 1 — Sync your calendar to the macOS Calendar app
+
+MeetingFlyby reads from the macOS Calendar app, which can sync with Google, Outlook, or iCloud.
 
 ```
 Apple menu () → System Settings → Internet Accounts
-→ Add Account → Google
-→ Sign in with your Google account
-→ Make sure "Calendars" is toggled ON ✓
-→ Click Done
+→ Add Account → Google (or Outlook / Exchange / iCloud)
+→ Sign in → make sure "Calendars" is toggled ON ✓
 ```
 
-Open the **Calendar** app to confirm your Google meetings appear there.
+Open the **Calendar** app to confirm your meetings appear there.
 
-> **Using Outlook / Exchange / iCloud?**  
-> Same process — just add that account instead. Any calendar that syncs to the macOS Calendar app works automatically.
+### Step 2 — Allow Calendar access
 
----
-
-### Step 2 — Allow Calendar Access
-
-The first time you launch MeetingFlyby, macOS will ask:
-
+On first launch, macOS will ask:
 > *"MeetingFlyby would like to access your Calendars"*
 
-Click **Allow**.
+Click **Allow**. If you missed it:
+```
+System Settings → Privacy & Security → Calendars → MeetingFlyby ✓
+```
 
-If you accidentally clicked Deny:
-```
-System Settings → Privacy & Security → Calendars
-→ Toggle MeetingFlyby ON ✓
-```
+### Step 3 — Done
+
+MeetingFlyby runs silently in the menu bar. It checks your calendar every 60 seconds and fires the banner when a meeting is coming up.
 
 ---
 
-### Step 3 — That's it
+## Themes
 
-MeetingFlyby runs silently in your menu bar (look for the calendar icon in the top-right of your screen). It checks your calendar every 60 seconds automatically.
+Pick your vibe from the menu bar icon. Each theme has its own music and visual style.
+
+| Theme | Style | Music |
+|---|---|---|
+| **Mojo-Jo** | Pink → Magenta → Orange gradient, character floats above | Mojo-Jo theme |
+| **Superman** | Red → Crimson gradient, Superman at the right edge | Superman theme |
+| **Breaking News** | Aaj Tak-style full-image banner with animated ticker | Aaj Tak theme |
+
+Switching themes mid-flyby instantly stops the current banner.
+
+---
+
+## Menu bar
+
+Click the icon in your menu bar (top-right of screen):
+
+| Option | What it does |
+|---|---|
+| 🚀 Test Banner | Preview the banner immediately |
+| 🔍 Check Meetings Now | Scan calendar right now |
+| ⏰ Notify X mins before | Set alert timing: 2 / 5 / 10 / 15 / 20 / 30 mins |
+| Theme | Switch between Mojo-Jo, Superman, Breaking News |
+| Quit | Exit the app |
 
 ---
 
@@ -62,79 +90,38 @@ MeetingFlyby runs silently in your menu bar (look for the calendar icon in the t
 Google Calendar / Outlook / iCloud
         ↓  syncs automatically
   macOS Calendar app
-        ↓  EventKit
+        ↓  EventKit API
   MeetingFlyby scans every 60 seconds
         ↓  meeting found within X mins
-  Banner flies across your screen 🚀
-        ↓  click the banner
-  Google Meet / Zoom / Teams opens
+  Animated banner flies across screen 🚀
+        ↓  tap the banner
+  Meeting link opens in browser
 ```
 
----
-
-## Google Meet link detection
-
-MeetingFlyby automatically finds meeting links from the event description, location, or URL. Supported:
-
-| Service | Detected automatically |
-|---|---|
-| Google Meet | `meet.google.com/...` |
-| Zoom | `*.zoom.us/...` |
-| Microsoft Teams | `teams.microsoft.com/...` |
-| Webex | `*.webex.com/...` |
-
-Google Calendar adds the Meet link to the event description automatically when you click **"Add Google Meet video conferencing"** while creating an event.
-
-> **Click the flying banner** to open the meeting link directly in your browser.
-
----
-
-## Menu bar options
-
-Click the calendar icon in your menu bar:
-
-| Option | What it does |
-|---|---|
-| 🚀 Test Banner | Triggers the banner immediately to preview it |
-| 🔍 Check Meetings Now | Scans your calendar right now (don't wait 60 secs) |
-| ⏰ Notify X mins before | Choose when to get alerted: 2 / 5 / 10 / 15 / 20 / 30 mins |
-| Theme → Mojo-Jo | Pink/orange gradient with the Mojo-Jo character |
-| Theme → Superman | Red/crimson gradient with Superman |
-
----
-
-## Themes
-
-| Mojo-Jo | Superman |
-|---|---|
-| Pink → Magenta → Orange | Red → Crimson |
-| Character floats above the banner | Character sits flat at the right edge |
-| Plays Mojo-Jo theme music | Plays Superman theme music |
+Supported meeting link types: Google Meet, Zoom, Microsoft Teams, Webex.
 
 ---
 
 ## Troubleshooting
 
+**"MeetingFlyby can't be opened because Apple cannot check it for malicious software"**
+Run in Terminal:
+```bash
+xattr -cr /Applications/MeetingFlyby.app
+```
+
 **Banner not showing automatically?**
-- Open Calendar app — does your Google meeting appear there?  
-  If not, re-check Step 1 (Internet Accounts → Google → Calendars ON)
-- Check Calendar access: System Settings → Privacy & Security → Calendars → MeetingFlyby ✓
-- Click **🔍 Check Meetings Now** to trigger an immediate scan
-- Make sure the meeting is within your notify window (default: 10 mins)
+- Open Calendar app — do your meetings appear there? If not, re-check Step 1.
+- Check: System Settings → Privacy & Security → Calendars → MeetingFlyby ✓
+- Use **🔍 Check Meetings Now** to trigger an immediate scan.
+- Make sure the meeting falls within your notify window (default: 10 mins).
 
-**"MeetingFlyby can't be opened" on first launch?**  
-Right-click the app → **Open** → **Open**. Only needed once.
-
-**No sound?**  
-Check your Mac volume and that MeetingFlyby is not muted in System Settings → Sound.
-
-**I changed the notify time but the banner already fired for this meeting.**  
-Changing the notify time resets the cache — click **🔍 Check Meetings Now** to re-scan.
+**No sound?**
+Check Mac volume and System Settings → Sound → MeetingFlyby is not muted.
 
 ---
 
 ## Requirements
 
-- macOS 13 (Ventura) or later
-- Google Calendar, Outlook, iCloud, or any calendar synced to the macOS Calendar app
-- Calendar access permission (prompted on first launch)
+- macOS 13 Ventura or later
+- Any calendar synced to the macOS Calendar app (Google, Outlook, iCloud, Exchange)
